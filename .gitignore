@@ -1,0 +1,4 @@
+__pycache__/
+*.db
+prefs.json
+warned.json
