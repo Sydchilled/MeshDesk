@@ -35,7 +35,7 @@ from rangetest import RangeTab
 from settings import SettingsTab
 from trace import TraceTab
 
-VERSION = "1.6.2"
+VERSION = "1.6.3"
 MAX_BYTES = 200  # safe text length for one Meshtastic packet
 BROADCAST = "^all"
 PING_GAP = 30  # seconds between signal reports to one station

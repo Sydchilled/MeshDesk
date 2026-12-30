@@ -1,4 +1,4 @@
-# MeshDesk manual (version 1.6.2, 30 Dec 2026)
+# MeshDesk manual (version 1.6.3, 30 Dec 2026)
 
 By SydSoft.
 
@@ -12,7 +12,7 @@ Desktop app for Meshtastic radios (ThinkNode M2 and M6), on Linux.
 
 ## Start it
 On Mint or Ubuntu you can install the package in `dist/` instead: double-click
-`meshdesk_1.6.2_all.deb`, then start MeshDesk from the applications menu.
+`meshdesk_1.6.3_all.deb`, then start MeshDesk from the applications menu.
 Or run it from the folder:
 
 Plug the M2 into the PC with a data USB cable. In a **terminal on your Linux PC**, from the MeshDesk folder:
@@ -23,15 +23,26 @@ The first run installs what it needs. Then open **Help** and press **Install as 
 to add it to the applications menu. Add `--demo` to the command to try it without transmitting.
 
 ## Install or update
-Close MeshDesk, then in a **terminal on your Linux PC** (Ubuntu, Mint, Debian):
+1. **Close MeshDesk** if it is open.
+2. In a **terminal on your Linux PC** (Ubuntu, Mint, Debian), paste:
 
-    cd /tmp
-    wget https://github.com/Sydchilled/MeshDesk/releases/download/v1.6.2/meshdesk_1.6.2_all.deb
-    sudo apt install ./meshdesk_1.6.2_all.deb
+        cd /tmp
+        wget -O meshdesk_1.6.3_all.deb https://github.com/Sydchilled/MeshDesk/releases/download/v1.6.3/meshdesk_1.6.3_all.deb
+        sudo apt install ./meshdesk_1.6.3_all.deb
+        rm meshdesk_1.6.3_all.deb
 
-This works as a first install too. Messages and settings are kept when you update. For a later
-version, change the number in all three places; the list is at
-https://github.com/Sydchilled/MeshDesk/releases. The first run needs internet.
+3. Open MeshDesk from the applications menu and check the **Help** tab shows 1.6.3.
+
+This works as a first install too. An update replaces the old version, and messages and settings
+are kept. The first run needs internet. For a later version, change the number each time it
+appears; the list is at https://github.com/Sydchilled/MeshDesk/releases.
+
+**Used a source folder before?** The installed app removes that folder's old shortcuts when it
+starts. If an old icon still opens an old version, type `meshdesk` in the terminal once. The
+folder itself is left alone, so delete it yourself if you no longer want it. If an icon is pinned
+to your dock or panel, unpin it and pin it again.
+
+**To remove MeshDesk:** `sudo apt remove meshdesk`
 
 ## First time (Settings tab)
 1. Set the region to **EU_868** if it is not already.

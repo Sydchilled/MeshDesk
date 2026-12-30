@@ -1,5 +1,10 @@
 # MeshDesk change log
 
+## 1.6.3 (30 Dec 2026)
+- The installed package now removes old MeshDesk shortcuts left by folder copies when it
+  first runs, and points start-at-login at itself.
+- Clearer install, update and remove steps.
+
 ## 1.6.2 (30 Dec 2026)
 - Settings tab confirmed working on a real radio; beta note updated.
 - Install and update steps added to the manual and README.

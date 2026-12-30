@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
 )
 
 APP_DIR = Path(__file__).resolve().parent
+PACKAGED = APP_DIR == Path("/usr/share/meshdesk")
 
 
 def data_home():
@@ -30,15 +31,44 @@ def autostart_file():
     return config_home() / "autostart/meshdesk.desktop"
 
 
+def is_old_shortcut(path):
+    """True for a MeshDesk shortcut that starts a copy kept in a folder."""
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError):
+        return False
+    return "Name=MeshDesk" in lines and any(
+        line.startswith("Exec=") and ("run.sh" in line or "meshdesk.py" in line)
+        for line in lines)
+
+
+def clean_old_shortcuts():
+    """The installed package has its own menu entry, so older ones only get in the way."""
+    for folder in (data_home() / "applications", Path.home() / "Desktop"):
+        for path in folder.glob("*.desktop"):
+            if is_old_shortcut(path):
+                try:
+                    path.unlink()
+                except OSError:
+                    pass
+    if is_old_shortcut(autostart_file()):
+        try:
+            autostart_file().write_text(desktop_entry(), encoding="utf-8")
+        except OSError:
+            pass
+
+
 def desktop_entry():
     # Characters that are special inside a quoted Exec argument need escaping.
     run = str(APP_DIR / "run.sh")
     for c in ('\\', '"', '`', '$'):
         run = run.replace(c, "\\\\" + c)
     run = run.replace("%", "%%")
+    command = "meshdesk" if PACKAGED else f'bash "{run}"'
+    icon = "network-wireless" if PACKAGED else icon_file()
     return ("[Desktop Entry]\nType=Application\nName=MeshDesk\n"
             "Comment=Meshtastic monitor and messenger, by SydSoft\n"
-            f'Exec=bash "{run}"\nIcon={icon_file()}\nCategories=HamRadio;Network;\n')
+            f'Exec={command}\nIcon={icon}\nCategories=HamRadio;Network;\n')
 
 
 class HelpTab(QWidget):
@@ -67,9 +97,18 @@ class HelpTab(QWidget):
         layout.addWidget(title)
         layout.addLayout(row)
         layout.addWidget(manual)
+        if PACKAGED:
+            clean_old_shortcuts()
         self.refresh()
 
     def refresh(self):
+        if PACKAGED:
+            self.install_button.hide()
+            self.autostart.blockSignals(True)
+            self.autostart.setChecked(autostart_file().exists())
+            self.autostart.blockSignals(False)
+            self.state.setText("Installed from the package")
+            return
         installed = menu_file().exists()
         self.install_button.setText("Remove from applications menu" if installed
                                     else "Install as an app")
