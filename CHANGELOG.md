@@ -1,5 +1,17 @@
 # MeshDesk change log
 
+## 1.6.1 (30 Dec 2026)
+- Radar: now sweeps clockwise (it ran backwards). North is up. Stations that share a
+  position show at their true bearing and distance, with range rings in km.
+
+## 1.6.0 (30 Dec 2026)
+- Node tools tab for the ThinkNode M6 and other fixed nodes: base relay set-up,
+  favourites and ignore, position, phone pairing code, remote management, battery
+  history, sensor readings, backup and restore, restart and shut down.
+- All settings tab: every radio and module setting.
+- Settings tab offers Client base, Router late and Router roles.
+- A .deb package in dist/.
+
 ## 1.5.1 (29 Dec 2026)
 - Ready to share: GPL-3.0 licence, unofficial/trademark note, beta label.
 - Removed the PC name from the manual and README.

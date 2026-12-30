@@ -24,16 +24,18 @@ from PySide6.QtWidgets import (
 )
 
 from alerts import AlertsTab
+from allsettings import AllSettingsTab
 from bbs import BbsTab, Board
 from helptab import HelpTab
 from morse import write_wav
+from nodetools import NodeTab
 from prep import PrepTab
-from radar import Radar
+from radar import Radar, position_of
 from rangetest import RangeTab
 from settings import SettingsTab
 from trace import TraceTab
 
-VERSION = "1.5.1"
+VERSION = "1.6.1"
 MAX_BYTES = 200  # safe text length for one Meshtastic packet
 BROADCAST = "^all"
 PING_GAP = 30  # seconds between signal reports to one station
@@ -417,6 +419,11 @@ class Window(QMainWindow):
         self.tabs.addTab(self.alerts, "Alerts")
         self.settings = SettingsTab(radio, lambda m: self.statusBar().showMessage(m, 15000))
         self.tabs.addTab(self.settings, "Settings")
+        say = lambda m: self.statusBar().showMessage(m, 15000)
+        self.node_tools = NodeTab(radio, store.path, self.name_of, say)
+        self.tabs.addTab(self.node_tools, "Node tools")
+        self.all_settings = AllSettingsTab(radio, say)
+        self.tabs.addTab(self.all_settings, "All settings")
         self.tabs.addTab(HelpTab(VERSION, app_icon()), "Help")
         self.prefs_path = Path(store.path).parent / "prefs.json"
         self.saved_prefs = None
@@ -460,6 +467,7 @@ class Window(QMainWindow):
                 self.alerts.set_channels(names)
                 self.rebuild_conversations()
             self.refresh_nodes()
+            self.node_tools.update_nodes(self.radio.nodes())
             return
         if self.radio.busy:
             return
@@ -500,7 +508,8 @@ class Window(QMainWindow):
         self.connect_button.setText("Disconnect" if ready else "Connect")
         for w in (self.entry, self.send_button, self.prep, self.range, self.trace):
             w.setEnabled(ready)
-        self.settings.set_ready(ready)
+        for tab in (self.settings, self.node_tools, self.all_settings):
+            tab.set_ready(ready)
         self.port_box.setEnabled(not ready)
 
     def on_connected(self, iface):
@@ -514,6 +523,8 @@ class Window(QMainWindow):
         self.refresh_nodes()
         self.rebuild_conversations()
         self.settings.load()
+        self.node_tools.load()
+        self.all_settings.load()
         region = self.radio.region()
         me = self.name_of(self.radio.my_id())
         self.status.setText(f"Connected: {me}  |  region {region}")
@@ -550,7 +561,9 @@ class Window(QMainWindow):
         kind = decoded.get("portnum", "ENCRYPTED").replace("_APP", "").replace("_", " ").title()
         text = decoded.get("text", "")
         detail = text
-        metrics = decoded.get("telemetry", {}).get("deviceMetrics")
+        telemetry = decoded.get("telemetry", {})
+        self.node_tools.heard(sender, telemetry)
+        metrics = telemetry.get("deviceMetrics")
         if metrics:
             detail = ", ".join(f"{k} {v:.1f}" if isinstance(v, float) else f"{k} {v}"
                                for k, v in metrics.items())
@@ -675,9 +688,11 @@ class Window(QMainWindow):
                   for i in [n.get("user", {}).get("id") or "!%08x" % n["num"]] if i != me]
         for tab in (self.range, self.trace, self.alerts):
             tab.set_stations(others)
+        self.radar.home = next((position_of(n) for n in nodes
+                                if (n.get("user", {}).get("id") or "!%08x" % n["num"]) == me), None)
         self.radar.blips = [
             (i, n.get("user", {}).get("shortName") or i[-4:], n.get("hopsAway"),
-             n.get("snr"), n.get("lastHeard", 0))
+             n.get("snr"), n.get("lastHeard", 0), position_of(n))
             for n in nodes
             for i in [n.get("user", {}).get("id") or "!%08x" % n["num"]] if i != me]
         for r in range(t.rowCount()):

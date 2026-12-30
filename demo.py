@@ -5,6 +5,25 @@ import time
 from PySide6.QtCore import QTimer
 
 
+def fake_interface(nodes):
+    """The real library with no radio behind it, so every tab has settings to show."""
+    from meshtastic.mesh_interface import MeshInterface
+    from meshtastic.protobuf import channel_pb2, mesh_pb2
+    iface = MeshInterface(noProto=True)
+    iface.myInfo = mesh_pb2.MyNodeInfo(my_node_num=1)
+    iface.nodesByNum = {n["num"]: n for n in nodes}
+    iface.nodes = {n["user"]["id"]: n for n in nodes}
+    node = iface.localNode
+    node.nodeNum = 1
+    node.channels = [channel_pb2.Channel(index=i, role=1 if i == 0 else 0) for i in range(8)]
+    for name in ("writeConfig", "writeChannel", "setFavorite", "removeFavorite", "setIgnored",
+                 "removeIgnored", "setFixedPosition", "removeFixedPosition", "reboot",
+                 "shutdown", "resetNodeDb", "beginSettingsTransaction",
+                 "commitSettingsTransaction"):
+        setattr(node, name, lambda *args: None)  # pretend: nothing is sent
+    return iface
+
+
 class DemoRadio:
     busy = False
 
@@ -18,7 +37,7 @@ class DemoRadio:
         return ["demo"]
 
     def connect(self, port):
-        self.iface = object()
+        self.iface = fake_interface(self.nodes())
         QTimer.singleShot(100, lambda: self.bridge.connected.emit(self.iface))
         QTimer.singleShot(400, lambda: self._incoming("!0000beef", "^all", "Morning all, demo net here"))
         QTimer.singleShot(700, lambda: self._incoming("!0000cafe", "!00000001", "Are you receiving me?"))
@@ -50,7 +69,11 @@ class DemoRadio:
                 (0xcafe, "Demo Mobile", "MOB", -3.2, 2, 54, 600)]
         return [{"num": n, "user": {"id": "!%08x" % n, "longName": long, "shortName": short},
                  "snr": snr, "hopsAway": hops, "lastHeard": now - age,
-                 "deviceMetrics": {"batteryLevel": batt}}
+                 "deviceMetrics": {"batteryLevel": batt},
+                 # Made-up spots: Hilltop to the north-east, Mobile to the west.
+                 "position": {1: {"latitude": 51.5, "longitude": -0.12},
+                              0xbeef: {"latitude": 51.53, "longitude": -0.07},
+                              0xcafe: {"latitude": 51.5, "longitude": -0.23}}[n]}
                 for n, long, short, snr, hops, batt, age in rows]
 
     def channels(self):

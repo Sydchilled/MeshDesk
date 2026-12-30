@@ -8,7 +8,7 @@ Unofficial project, not affiliated with or endorsed by Meshtastic. Meshtastic is
 
 Licence: GPL-3.0 (see LICENSE).
 
-Desktop monitor and messenger for a Meshtastic radio (ThinkNode M2) on USB. See MANUAL.md for how to use it.
+Desktop monitor and messenger for a Meshtastic radio (ThinkNode M2 and M6) on USB. See MANUAL.md for how to use it.
 
 **In a terminal on your Linux PC**, from the MeshDesk folder:
 

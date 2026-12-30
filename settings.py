@@ -8,7 +8,10 @@ from PySide6.QtWidgets import (
 )
 
 ROLES = [("CLIENT", "Client (normal, relays others)"),
-         ("CLIENT_MUTE", "Client mute (does not relay)")]
+         ("CLIENT_MUTE", "Client mute (does not relay)"),
+         ("CLIENT_BASE", "Client base (home relay, favours your radios)"),
+         ("ROUTER_LATE", "Router late (fills a dead spot)"),
+         ("ROUTER", "Router (high site only)")]
 
 
 def qr_pixmap(text, size=260):
@@ -155,6 +158,10 @@ class SettingsTab(QScrollArea):
         self._apply(self.radio.set_region_eu868, "Region set. The radio will restart.")
 
     def save_lora(self):
+        if self.role.currentData() in ("ROUTER", "ROUTER_LATE") and QMessageBox.question(
+                self, "MeshDesk", "Router roles can harm the mesh unless the radio is at a "
+                "well chosen high site. Carry on?") != QMessageBox.Yes:
+            return
         self._apply(lambda: self.radio.set_lora(self.role.currentData(), self.hops.value()),
                     "Radio settings saved. The radio may restart.")
 

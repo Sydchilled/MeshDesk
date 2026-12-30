@@ -1,4 +1,4 @@
-# MeshDesk manual (version 1.5.1, 29 Dec 2026)
+# MeshDesk manual (version 1.6.1, 30 Dec 2026)
 
 By SydSoft.
 
@@ -8,9 +8,13 @@ Unofficial project, not affiliated with or endorsed by Meshtastic. Meshtastic is
 
 Licence: GPL-3.0.
 
-Desktop app for the ThinkNode M2 running Meshtastic, on Linux.
+Desktop app for Meshtastic radios (ThinkNode M2 and M6), on Linux.
 
 ## Start it
+On Mint or Ubuntu you can install the package in `dist/` instead: double-click
+`meshdesk_1.6.1_all.deb`, then start MeshDesk from the applications menu.
+Or run it from the folder:
+
 Plug the M2 into the PC with a data USB cable. In a **terminal on your Linux PC**, from the MeshDesk folder:
 
     bash run.sh
@@ -36,18 +40,48 @@ channels unless their app offers to add it. The code is the key, so keep it priv
 | Messages | Channel and direct messages. 200 bytes each. Status shows in brackets. |
 | Nodes | Stations heard. Search, sort, double-click to message one. |
 | Monitor | Every packet as it arrives. |
-| Radar | Stations by hops and signal. Not a map. Grey means quiet for an hour. |
+| Radar | North up, sweeps clockwise. True bearing and km when positions are known. |
 | Status and net | One-click status messages, PING signal reports, net roll call and export. |
 | BBS | Bulletin board and mail. Off until you tick the box. |
 | Range test | Logs and graphs how well one station is heard. |
 | Traceroute | Draws the nodes between you and a station. |
 | Alerts | POTA spots and weather warnings. Needs internet. |
 | Settings | Radio set-up and private channel. |
+| Node tools | Relay set-up, favourites, position, phone code, remote management, battery history, backup. |
+| All settings | Every setting on the radio. |
 | Help | This manual, version, install. |
 
 **Morse** (top of the window) sounds new messages in Morse at 18 wpm.
 
 **Read messages aloud** (top of the window) speaks each new message.
+
+## ThinkNode M6 (solar relay)
+Fit the LoRa antenna before powering it. It has Bluetooth but no Wi-Fi, so leave
+Wi-Fi off. Plug it into the PC by USB-C, pick its port and press **Connect**.
+
+1. **Settings:** region EU_868, then names.
+2. **Node tools:** press **Set up as my base relay** (CLIENT_BASE).
+3. **Favourites:** add your M2. It must have been heard once first.
+4. **Phone code:** change it from 123456.
+5. **Position:** choose how exact it is, or do not share it. A fixed position suits
+   a node that never moves.
+6. **Remote management** (optional): allow your M2 to manage the M6 over the air,
+   using the Meshtastic phone app joined to the M2. The M2's key must have been heard.
+7. **Backup:** save the settings to a file once it works.
+
+Battery history is recorded only while MeshDesk is running and hears the reports.
+The default pairing code on a new M6 is 123456.
+
+## All settings
+Pick a section, change what you need, press **Save this section to the radio**.
+Lists and keys show as not editable. Some options do nothing on some hardware.
+
+## Radar
+It shows true bearings only when your own radio has a position (GPS fix, or a fixed
+position set under **Node tools**) and the other station shares one. Stations may share
+a rough position on purpose, so treat close ones as approximate. Without your position
+the angle means nothing and distance shows hops and signal. Blips are the last reported
+positions, not live echoes.
 
 ## Range test
 1. Power up a second node and take it out, or give it to a friend.
@@ -82,7 +116,8 @@ The BBS only answers while MeshDesk is running. Mail is not private from you.
 Limits: 5 posts an hour and 12 replies in 5 minutes per station.
 
 ## Phone
-Install the Meshtastic app and pair by Bluetooth with the PIN on the M2 screen.
+Install the Meshtastic app and pair by Bluetooth. The M2 shows the PIN on its screen;
+the M6 has no screen and starts at 123456.
 Use the phone or MeshDesk, one at a time.
 
 ## 3D printed case
@@ -111,6 +146,9 @@ Messages and BBS posts are not in this folder. They are in
 | alerts.py | Spots and weather |
 | morse.py | Morse sound |
 | settings.py | Settings tab |
+| nodetools.py | Node tools tab |
+| allsettings.py | All settings tab |
+| build-deb.sh, dist/ | Makes and holds the .deb package |
 | helptab.py | Help tab and install |
 | demo.py | Pretend radio |
 | run.sh, requirements.txt | Installer and starter |
