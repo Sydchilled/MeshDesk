@@ -1,8 +1,8 @@
-# MeshDesk manual (version 1.6.1, 30 Dec 2026)
+# MeshDesk manual (version 1.6.2, 30 Dec 2026)
 
 By SydSoft.
 
-**Beta.** Hearing stations on a real ThinkNode M2; sending and the Settings tab are not yet confirmed.
+**Beta.** Hearing stations on a real ThinkNode M2 and the Settings tab works on a real radio. Sending, Node tools and All settings are not yet confirmed.
 
 Unofficial project, not affiliated with or endorsed by Meshtastic. Meshtastic is a registered trademark of Meshtastic LLC.
 
@@ -12,7 +12,7 @@ Desktop app for Meshtastic radios (ThinkNode M2 and M6), on Linux.
 
 ## Start it
 On Mint or Ubuntu you can install the package in `dist/` instead: double-click
-`meshdesk_1.6.1_all.deb`, then start MeshDesk from the applications menu.
+`meshdesk_1.6.2_all.deb`, then start MeshDesk from the applications menu.
 Or run it from the folder:
 
 Plug the M2 into the PC with a data USB cable. In a **terminal on your Linux PC**, from the MeshDesk folder:
@@ -21,6 +21,17 @@ Plug the M2 into the PC with a data USB cable. In a **terminal on your Linux PC*
 
 The first run installs what it needs. Then open **Help** and press **Install as an app**
 to add it to the applications menu. Add `--demo` to the command to try it without transmitting.
+
+## Install or update
+Close MeshDesk, then in a **terminal on your Linux PC** (Ubuntu, Mint, Debian):
+
+    cd /tmp
+    wget https://github.com/Sydchilled/MeshDesk/releases/download/v1.6.2/meshdesk_1.6.2_all.deb
+    sudo apt install ./meshdesk_1.6.2_all.deb
+
+This works as a first install too. Messages and settings are kept when you update. For a later
+version, change the number in all three places; the list is at
+https://github.com/Sydchilled/MeshDesk/releases. The first run needs internet.
 
 ## First time (Settings tab)
 1. Set the region to **EU_868** if it is not already.

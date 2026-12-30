@@ -1,5 +1,9 @@
 # MeshDesk change log
 
+## 1.6.2 (30 Dec 2026)
+- Settings tab confirmed working on a real radio; beta note updated.
+- Install and update steps added to the manual and README.
+
 ## 1.6.1 (30 Dec 2026)
 - Radar: now sweeps clockwise (it ran backwards). North is up. Stations that share a
   position show at their true bearing and distance, with range rings in km.
