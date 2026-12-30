@@ -2,3 +2,5 @@ __pycache__/
 *.db
 prefs.json
 warned.json
+dist/
+AI-NOTES.md
