@@ -1,5 +1,9 @@
 # MeshDesk change log
 
+## 1.6.8 (1 Jan 2027)
+- Support for the Seeed SenseCAP Indicator (LoRa model). Sending and receiving confirmed on real
+  radios; manual and README updated to say so.
+
 ## 1.6.7 (1 Jan 2027)
 - Help: fault finding for port locks, the Indicator's two ports, programming mode, black screen
   after a firmware update, and radios that cannot see each other.

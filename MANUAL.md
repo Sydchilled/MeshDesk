@@ -1,8 +1,8 @@
-# MeshDesk manual (version 1.6.7, 1 Jan 2027)
+# MeshDesk manual (version 1.6.8, 1 Jan 2027)
 
 By SydSoft.
 
-**Beta.** Hearing stations on a real ThinkNode M2 and the Settings tab works on a real radio. Sending, Node tools and All settings are not yet confirmed.
+**Beta.** Hearing stations, sending and receiving, and the Settings tab work on real radios. Node tools and All settings are not yet confirmed.
 
 Unofficial project, not affiliated with or endorsed by Meshtastic. Meshtastic is a registered trademark of Meshtastic LLC.
 
@@ -11,7 +11,7 @@ Licence: GPL-3.0.
 **Contents:** 1 What it is · 2 Install and update · 3 First-time set-up · 4 Top bar · 5 Messages ·
 6 Nodes · 7 Monitor · 8 Radar · 9 Status and net · 10 BBS · 11 Range test · 12 Traceroute ·
 13 Alerts · 14 Settings · 15 Node tools · 16 All settings · 17 Help · 18 What transmits ·
-19 Privacy and safety · 20 M6, phone and case · 21 Troubleshooting · 22 Files and source
+19 Privacy and safety · 20 M6, phone and case · 21 Fault finding · 22 Files and source
 
 ## 1. What MeshDesk is, and is not
 A desktop program for Linux that controls a Meshtastic radio plugged in by USB.
@@ -27,11 +27,11 @@ A desktop program for Linux that controls a Meshtastic radio plugged in by USB.
 2. In a **terminal on your Linux PC** (Ubuntu, Mint, Debian), paste:
 
         cd /tmp
-        wget -O meshdesk_1.6.7_all.deb https://github.com/Sydchilled/MeshDesk/releases/download/v1.6.7/meshdesk_1.6.7_all.deb
-        sudo apt install ./meshdesk_1.6.7_all.deb
-        rm meshdesk_1.6.7_all.deb
+        wget -O meshdesk_1.6.8_all.deb https://github.com/Sydchilled/MeshDesk/releases/download/v1.6.8/meshdesk_1.6.8_all.deb
+        sudo apt install ./meshdesk_1.6.8_all.deb
+        rm meshdesk_1.6.8_all.deb
 
-3. Open MeshDesk from the applications menu and check the **Help** tab shows 1.6.7.
+3. Open MeshDesk from the applications menu and check the **Help** tab shows 1.6.8.
 
 This works as a first install too. An update replaces the old version, and messages and settings
 are kept. The first run needs internet. For a later version, change the number each time it
