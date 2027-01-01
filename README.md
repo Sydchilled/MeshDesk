@@ -8,7 +8,7 @@ Unofficial project, not affiliated with or endorsed by Meshtastic. Meshtastic is
 
 Licence: GPL-3.0 (see LICENSE).
 
-Desktop monitor and messenger for a Meshtastic radio (ThinkNode M2 and M6) on USB. See MANUAL.md for how to use it.
+Desktop monitor and messenger for a Meshtastic radio (ThinkNode M2 and M6, Seeed SenseCAP Indicator) on USB. See MANUAL.md for how to use it.
 
 ## Install or update
 1. **Close MeshDesk** if it is open.
