@@ -2,7 +2,7 @@
 
 By SydSoft.
 
-**Beta.** Hearing stations on a real ThinkNode M2 and the Settings tab works on a real radio. Sending, Node tools and All settings are not yet confirmed.
+**Beta.** Hearing stations, sending and receiving, and the Settings tab work on real radios. Node tools and All settings are not yet confirmed.
 
 Unofficial project, not affiliated with or endorsed by Meshtastic. Meshtastic is a registered trademark of Meshtastic LLC.
 
