@@ -1,5 +1,19 @@
 # MeshDesk change log
 
+## 1.6.7 (1 Jan 2027)
+- Help: fault finding for port locks, the Indicator's two ports, programming mode, black screen
+  after a firmware update, and radios that cannot see each other.
+
+## 1.6.6 (1 Jan 2027)
+- The port list can be used at any time. Picking a port switches to it.
+- Lists every USB serial port and tries each in turn, instead of retrying the first for ever.
+  Fixes the SenseCAP Indicator, where the wrong one of its two ports came first.
+- Remembers the radio that last connected and goes back to it.
+- The Connect button shows Stop while connecting.
+
+## 1.6.5 (30 Dec 2026)
+- Bluetooth name and address, node ID and Wi-Fi details shown on the Settings and Node tools tabs.
+
 ## 1.6.4 (30 Dec 2026)
 - Manual rewritten: every tab, button and radio setting, what transmits, and limits.
 

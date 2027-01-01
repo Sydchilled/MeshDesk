@@ -1,5 +1,7 @@
 """Settings tab: everything about the radio that most people need to change."""
 
+import base64
+
 from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QColor, QImage, QPainter, QPixmap
 from PySide6.QtWidgets import (
@@ -30,6 +32,38 @@ def qr_pixmap(text, size=260):
                 p.fillRect(QRectF(x * cell, y * cell, cell, cell), QColor("black"))
     p.end()
     return QPixmap.fromImage(image)
+
+
+def radio_ids(iface, ssid="", wifi_on=False):
+    """The names and addresses to look for on a phone or a router, as lines of text."""
+    num = iface.myInfo.my_node_num
+    user = (iface.nodesByNum or {}).get(num, {}).get("user", {})
+    try:
+        mac = base64.b64decode(user.get("macaddr") or "", validate=True)
+    except ValueError:
+        mac = b""
+    if len(mac) != 6:
+        mac = b""
+    # The firmware uses the last two bytes of the address; the node ID ends the same way.
+    tail = mac[-2:].hex() if mac else "%04x" % (num & 0xffff)
+    short = user.get("shortName") or ""
+    name = f"Meshtastic_{tail}" if short in ("", tail) else f"{short}_{tail}"
+    meta = getattr(iface, "metadata", None)
+    has_wifi = getattr(meta, "hasWifi", None) if meta else None
+    show = lambda b: ":".join("%02X" % x for x in b)
+    lines = [f"Node ID: !{num:08x}", f"Bluetooth name: {name}"]
+    if mac and has_wifi is not None:
+        # ESP32 radios use the base address for Wi-Fi and base + 2 for Bluetooth.
+        bt = mac[:5] + bytes([(mac[5] + 2) & 0xff]) if has_wifi else mac
+        lines.append(f"Bluetooth address: {show(bt)}")
+    if has_wifi is False:
+        lines.append("Wi-Fi: this radio has none")
+    else:
+        if mac and has_wifi:
+            lines.append(f"Wi-Fi address (MAC): {show(mac)}")
+        lines.append(f"Wi-Fi name on your router: Meshtastic-{tail}")
+        lines.append("Wi-Fi: " + (f"on, joins {ssid or '(no network set)'}" if wifi_on else "off"))
+    return "\n".join(lines)
 
 
 class SettingsTab(QScrollArea):
@@ -71,6 +105,10 @@ class SettingsTab(QScrollArea):
         self.password.setMaxLength(64)
         self.password.setEchoMode(QLineEdit.Password)
         self.password.setPlaceholderText("leave empty to keep the current one")
+        self.ids = QLabel()
+        self.ids.setTextFormat(Qt.PlainText)
+        self.ids.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        form.addRow(self.ids)
         form.addRow(self.bluetooth)
         form.addRow(self.wifi)
         form.addRow("Wi-Fi name", self.ssid)
@@ -138,6 +176,8 @@ class SettingsTab(QScrollArea):
         self.wifi.setChecked(s["wifi"])
         self.ssid.setText(s["ssid"])
         self.password.clear()
+        iface = getattr(self.radio, "iface", None)
+        self.ids.setText(radio_ids(iface, s["ssid"], s["wifi"]) if iface else "")
         self.channels.setText(", ".join(name for _, name in self.radio.channels()))
 
     def _apply(self, action, done):

@@ -15,11 +15,11 @@ Desktop monitor and messenger for a Meshtastic radio (ThinkNode M2 and M6) on US
 2. In a **terminal on your Linux PC** (Ubuntu, Mint, Debian), paste:
 
         cd /tmp
-        wget -O meshdesk_1.6.4_all.deb https://github.com/Sydchilled/MeshDesk/releases/download/v1.6.4/meshdesk_1.6.4_all.deb
-        sudo apt install ./meshdesk_1.6.4_all.deb
-        rm meshdesk_1.6.4_all.deb
+        wget -O meshdesk_1.6.7_all.deb https://github.com/Sydchilled/MeshDesk/releases/download/v1.6.7/meshdesk_1.6.7_all.deb
+        sudo apt install ./meshdesk_1.6.7_all.deb
+        rm meshdesk_1.6.7_all.deb
 
-3. Open MeshDesk from the applications menu and check the **Help** tab shows 1.6.4.
+3. Open MeshDesk from the applications menu and check the **Help** tab shows 1.6.7.
 
 This works as a first install too. An update replaces the old version, and messages and settings
 are kept. The first run needs internet. For a later version, change the number each time it

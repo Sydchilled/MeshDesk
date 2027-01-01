@@ -35,7 +35,7 @@ from rangetest import RangeTab
 from settings import SettingsTab
 from trace import TraceTab
 
-VERSION = "1.6.4"
+VERSION = "1.6.7"
 MAX_BYTES = 200  # safe text length for one Meshtastic packet
 BROADCAST = "^all"
 PING_GAP = 30  # seconds between signal reports to one station
@@ -121,8 +121,23 @@ class Radio:
 
     @staticmethod
     def ports():
-        import meshtastic.util
-        return meshtastic.util.findPorts(True)
+        # Every USB serial port, likeliest first. RP2040 ports go last: on boards
+        # such as the SenseCAP Indicator that chip is not the Meshtastic one.
+        from meshtastic.util import blacklistVids, whitelistVids
+        from serial.tools import list_ports
+        found = [p for p in list_ports.comports()
+                 if p.vid is not None and p.vid not in blacklistVids]
+        found.sort(key=lambda p: (p.vid == 0x2E8A, p.vid not in whitelistVids, p.device))
+        return [p.device for p in found]
+
+    @staticmethod
+    def ident(port):
+        """USB maker, model and serial number, which survive a change of port name."""
+        from serial.tools import list_ports
+        for p in list_ports.comports():
+            if p.device == port and p.vid is not None:
+                return f"{p.vid:04x}:{p.pid:04x}:{p.serial_number or ''}"
+        return port
 
     def connect(self, port):
         self.busy = True
@@ -321,7 +336,11 @@ class Window(QMainWindow):
     def __init__(self, radio, bridge, store, port=None):
         super().__init__()
         self.radio, self.store = radio, store
-        self.wanted_port = port
+        self.picked = port      # port chosen by hand; None means look for one
+        self.trying = None      # port being connected to
+        self.tried = set()      # ports that did not answer
+        self.seen_ports = []
+        self.last_radio = None  # the radio that last connected
         self.ready = False
         self.want_connection = True
         self.current = "ch:0"
@@ -335,6 +354,7 @@ class Window(QMainWindow):
 
         self.port_box = QComboBox()
         self.port_box.setMinimumWidth(190)
+        self.port_box.textActivated.connect(self.pick_port)
         self.connect_button = QPushButton("Connect")
         self.connect_button.clicked.connect(self.toggle_connection)
         self.status = QLabel("Not connected")
@@ -457,8 +477,23 @@ class Window(QMainWindow):
         self.tick()
 
     # ---- connection -----------------------------------------------------
+    def refresh_ports(self):
+        ports = self.radio.ports()
+        if self.picked and self.picked not in ports and os.path.exists(self.picked):
+            ports.append(self.picked)  # typed with --port and not a USB port
+        if ports != self.seen_ports:
+            self.seen_ports = ports
+            self.tried.clear()
+            chosen = self.trying if self.ready else self.picked or self.port_box.currentText()
+            self.port_box.clear()
+            self.port_box.addItems(ports)
+            if chosen in ports:
+                self.port_box.setCurrentText(chosen)
+        return ports
+
     def tick(self):
         self.save_prefs()
+        ports = self.refresh_ports()
         if self.ready:
             names = dict(self.radio.channels())
             if names != self.channel_names:
@@ -469,53 +504,81 @@ class Window(QMainWindow):
             self.refresh_nodes()
             self.node_tools.update_nodes(self.radio.nodes())
             return
-        if self.radio.busy:
+        if self.radio.busy or not self.want_connection:
             return
-        ports = [self.wanted_port] if self.wanted_port else self.radio.ports()
-        if ports != [self.port_box.itemText(i) for i in range(self.port_box.count())]:
-            chosen = self.port_box.currentText()
-            self.port_box.clear()
-            self.port_box.addItems(ports)
-            if chosen in ports:
-                self.port_box.setCurrentText(chosen)
         if not ports:
             self.status.setText("No radio found. Plug it in with a data USB cable.")
-        elif self.want_connection:
-            self.start_connect()
-
-    def start_connect(self):
-        port = self.port_box.currentText()
-        if not port or self.radio.busy:
             return
+        port = self.next_port(ports)
+        if port:
+            self.start_connect(port)
+        elif self.picked:
+            self.status.setText(f"Waiting for {self.picked}, or pick another port")
+        else:
+            self.status.setText("No radio answered. Pick a port, or press Connect to retry.")
+
+    def next_port(self, ports):
+        if self.picked:
+            return self.picked if self.picked in ports else None
+        if self.last_radio:
+            same = [p for p in ports if self.radio.ident(p) == self.last_radio["id"]]
+            if same:  # keep to the known radio and leave other devices alone
+                return self.last_radio["port"] if self.last_radio["port"] in same else same[0]
+        return next((p for p in ports if p not in self.tried), None)
+
+    def pick_port(self, port):
+        if self.ready:
+            if port == self.trying:
+                return
+            self.drop_link()
+        self.picked = port
+        self.want_connection = True
+        self.tried.clear()
+        self.tick()
+
+    def drop_link(self):
+        self.radio.close()
+        self.set_ready(False)
+        self.range.stop()
+
+    def start_connect(self, port):
+        self.trying = port
+        self.port_box.setCurrentText(port)
         self.status.setText(f"Connecting to {port}…")
-        self.connect_button.setEnabled(False)
+        self.connect_button.setText("Stop")
         self.radio.connect(port)
 
     def toggle_connection(self):
-        if self.ready:
+        if self.ready or (self.radio.busy and self.want_connection):
             self.want_connection = False
-            self.radio.close()
-            self.set_ready(False)
-            self.range.stop()
-            self.status.setText("Disconnected")
+            if self.ready:
+                self.drop_link()
+                self.status.setText("Disconnected")
+            else:
+                self.connect_button.setText("Connect")
+                self.status.setText("Stopped")
         else:
             self.want_connection = True
+            self.tried.clear()
             self.tick()
 
     def set_ready(self, ready):
         self.ready = ready
-        self.connect_button.setEnabled(True)
         self.connect_button.setText("Disconnect" if ready else "Connect")
         for w in (self.entry, self.send_button, self.prep, self.range, self.trace):
             w.setEnabled(ready)
         for tab in (self.settings, self.node_tools, self.all_settings):
             tab.set_ready(ready)
-        self.port_box.setEnabled(not ready)
 
     def on_connected(self, iface):
-        if not self.want_connection:
-            self.radio.close()
+        if not self.want_connection or (self.picked and self.picked != self.trying):
+            self.radio.close()  # stopped, or another port was picked meanwhile
+            self.set_ready(False)
+            self.tick()
             return
+        self.last_radio = {"id": self.radio.ident(self.trying), "port": self.trying}
+        self.picked = None  # from now on follow this radio, even if its port is renamed
+        self.tried.clear()
         self.set_ready(True)
         self.channel_names = dict(self.radio.channels())
         self.prep.set_channels(self.channel_names)
@@ -537,7 +600,11 @@ class Window(QMainWindow):
         if "ermission" in message:
             message = ("No permission for the port. In a terminal on this PC run: "
                        "sudo usermod -aG dialout $USER  then log out and back in.")
-        self.status.setText("Could not connect (will retry)")
+        elif "exclusively lock" in message:
+            message = "Another program, or another copy of MeshDesk, is using that port."
+        self.tried.add(self.trying)
+        if self.want_connection:
+            self.status.setText(f"Could not connect to {self.trying}")
         self.statusBar().showMessage(message)
 
     def on_lost(self, iface):
@@ -846,6 +913,9 @@ class Window(QMainWindow):
             prefs = json.loads(self.prefs_path.read_text())
         except (OSError, ValueError):
             return
+        last = prefs.get("radio")
+        if isinstance(last, dict) and {"id", "port"} <= last.keys():
+            self.last_radio = last
         ticks, texts, combos = self.pref_widgets()
         for key, box in combos.items():
             if key in prefs:
@@ -861,6 +931,7 @@ class Window(QMainWindow):
         ticks, texts, combos = self.pref_widgets()
         prefs = {k: w.isChecked() for k, w in ticks.items()}
         prefs.update({k: w.text() for k, w in texts.items()})
+        prefs["radio"] = self.last_radio
         for key, box in combos.items():
             wanted = getattr(box, "wanted", None)
             prefs[key] = box.currentData() if wanted is None else wanted

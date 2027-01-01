@@ -1,4 +1,4 @@
-# MeshDesk manual (version 1.6.4, 30 Dec 2026)
+# MeshDesk manual (version 1.6.7, 1 Jan 2027)
 
 By SydSoft.
 
@@ -27,11 +27,11 @@ A desktop program for Linux that controls a Meshtastic radio plugged in by USB.
 2. In a **terminal on your Linux PC** (Ubuntu, Mint, Debian), paste:
 
         cd /tmp
-        wget -O meshdesk_1.6.4_all.deb https://github.com/Sydchilled/MeshDesk/releases/download/v1.6.4/meshdesk_1.6.4_all.deb
-        sudo apt install ./meshdesk_1.6.4_all.deb
-        rm meshdesk_1.6.4_all.deb
+        wget -O meshdesk_1.6.7_all.deb https://github.com/Sydchilled/MeshDesk/releases/download/v1.6.7/meshdesk_1.6.7_all.deb
+        sudo apt install ./meshdesk_1.6.7_all.deb
+        rm meshdesk_1.6.7_all.deb
 
-3. Open MeshDesk from the applications menu and check the **Help** tab shows 1.6.4.
+3. Open MeshDesk from the applications menu and check the **Help** tab shows 1.6.7.
 
 This works as a first install too. An update replaces the old version, and messages and settings
 are kept. The first run needs internet. For a later version, change the number each time it
@@ -63,11 +63,14 @@ The radio restarts after many changes. MeshDesk reconnects by itself.
 
 ## 4. The top bar and connecting
 MeshDesk looks for a radio every few seconds and connects to it without being asked.
+It goes back to the radio that last connected. Otherwise it tries each port once, then waits for you.
+Opening a port can disturb other equipment, such as a transceiver's control cable, so pick the
+port yourself or unplug the cable if that matters.
 
 | Control | What it does | Good to know |
 |---|---|---|
-| Port list | Serial ports that look like a radio. | Locked while connected. To change radio: Disconnect, pick, Connect. |
-| Connect / Disconnect | Opens or closes the link. | After Disconnect it stays off until you press Connect. |
+| Port list | USB serial ports, likeliest first. | Pick one at any time to switch to it. |
+| Connect / Stop / Disconnect | Opens, gives up on, or closes the link. | After Stop or Disconnect it stays off until you press Connect or pick a port. |
 | Status text | Your node name and region when connected. | |
 | Read messages aloud | Speaks each incoming text (first 250 characters). | Includes busy channels. Greyed out without `speech-dispatcher`. |
 | Morse | Plays incoming text in Morse, 18 words a minute. | First 80 characters; letters, numbers and `. , ? / =`. A message arriving while one is playing is not sounded. |
@@ -250,6 +253,12 @@ If the radio has another role, the box is blank and saving leaves it alone.
 | Wi-Fi on | Only on radios with Wi-Fi (not the M6). **Switches Bluetooth off.** MeshDesk still uses USB. |
 | Wi-Fi name and password | Your network. Leave the password empty to keep the one stored. |
 
+**Names and addresses** are listed in this box (and under **Node tools > This radio**): node ID,
+Bluetooth name and address, and on Wi-Fi radios the Wi-Fi address and the name your router shows.
+Text can be selected and copied. They are worked out from what the radio reports, following the
+firmware's naming rule, so older or newer firmware may differ. Press **Reload from radio** after
+changing the short name. The IP address is not shown: look in your router's list.
+
 ### Private channel
 - **Create private channel** adds a channel (name up to 11 characters) with a new random key.
   Only radios given that key can read it. A radio holds 8 channels. MeshDesk cannot delete one:
@@ -264,7 +273,8 @@ The primary channel is normally public: assume anyone can read it.
 Jobs for fixed and solar nodes, though they work on any radio. Changes are saved to the radio.
 
 ### This radio
-Model, firmware, battery, voltage, how busy the channel is and your share of airtime.
+Model, firmware, battery, voltage, how busy the channel is, your share of airtime, and the
+Bluetooth and Wi-Fi names and addresses.
 **Refresh** reads them again.
 
 ### Set up as my base relay
@@ -645,20 +655,80 @@ The M6 is a solar node with Bluetooth and no Wi-Fi, so leave Wi-Fi off. Suggeste
 and names (Settings), **Set up as my base relay**, favourite your other radio, change the phone
 code from 123456, choose position sharing, then back up (all Node tools).
 
-**Phone:** install the Meshtastic app and pair by Bluetooth. The M2 shows the code on screen; the
+**Phone:** install the Meshtastic app and pair by Bluetooth, from inside the app. Look for the
+Bluetooth name shown on MeshDesk's Settings tab. The M2 shows the code on screen; the
 M6 starts at 123456. Use the phone or MeshDesk, one at a time.
 
 **Case for the M2:** https://www.printables.com/model/1614254-case-for-elecrow-thinknode-m2
 
-## 21. Troubleshooting
+## 21. Fault finding
 | Problem | Try |
 |---|---|
+| Phone cannot find or connect | Scan inside the app; forget old entries on the phone; set a new pairing code on Node tools. |
 | No radio found | Another cable; some only charge. |
 | No permission for the port | `sudo usermod -aG dialout $USER`, then log out and in. |
 | First start fails | `sudo apt install python3-venv libxcb-cursor0`, with internet on. |
 | Will not connect | Close any web client or other program using the port. |
 | Old version opens | Type `meshdesk` in a terminal once. |
 | Others do not hear you | Region set? Same preset and channel? Antenna fitted? |
+
+All commands below go in a **terminal on your Linux PC** with MeshDesk installed.
+
+### "Could not exclusively lock port"
+Another program, or another copy of MeshDesk, holds the port. Close the web flasher or web client, then:
+
+    pkill -f meshdesk.py
+    fuser -v /dev/ttyUSB0
+
+If `fuser` lists anything, close that program. Change `ttyUSB0` to the port in the message.
+
+### SenseCAP Indicator: which port?
+It shows two. `/dev/ttyUSB0` is Meshtastic. `/dev/ttyACM0` is its second chip (RP2040) and will not
+answer. The numbers can differ if other devices are plugged in. Pick from the list at the top.
+
+### Touch screen devices: programming mode and code 123456
+The Indicator's touch screen and an outside app (MeshDesk or the phone) cannot both use the radio.
+
+- **To go into programming mode:** hold the Meshtastic logo while it starts up.
+- **Code on the screen** (such as 123456): that is the Bluetooth pairing code. It is not a fault.
+- **To get back to the normal screen:** press and hold the Bluetooth icon. It restarts.
+- The phone can only find it over Bluetooth while it is in programming mode.
+
+### Black screen after updating firmware
+Seen on the Indicator going from 2.5 to 2.7 without erasing. Flash again with **Full Erase**, holding
+the button while you plug it in. **Full Erase wipes settings and keys**, so back up first if you can.
+Then set the region and names again.
+
+### Web flasher will not see the radio
+Use Chrome or Edge. Close MeshDesk first.
+
+### Two radios cannot see each other
+Check all of these on **both**:
+
+1. Same region (EU_868 in the UK) and same preset (LongFast unless your group uses another).
+2. Same main channel: same name and same key. A channel with encryption off does not match the
+   standard one.
+3. Aerials fitted, and the radios a few metres apart.
+4. Send a message from each end and wait a few minutes for the node list to fill.
+
+To see a radio's settings, plug in **only that radio**, close MeshDesk and paste the lines below.
+Change the port if yours differs. Channel keys are left out, so the result is safe to send to
+someone helping you.
+
+    M=~/.local/share/meshdesk/venv/bin/meshtastic
+    $M --port /dev/ttyACM0 --get lora.region --get lora.use_preset --get lora.modem_preset --get lora.channel_num
+    $M --port /dev/ttyACM0 --info | grep -E 'Index [0-9]+:' | sed -E 's/"psk": *"[^"]*",? *//'
+
+Region 3 is EU_868 and preset 0 is LongFast. `psk=default` is the standard channel.
+If the main channel shows `psk=unencrypted` and you want the standard one:
+
+    $M --port /dev/ttyACM0 --ch-set psk default --ch-index 0
+
+The standard channel can be read by anyone with a Meshtastic radio. Do this on every radio that
+should be on it. Licensed (ham) mode turns encryption off on purpose, so leave it if you use that.
+
+### Messages when starting from a terminal
+`Failed to register with host portal` is harmless.
 
 ## 22. Files, rebuilding and source
 On your PC, in `~/.local/share/meshdesk`:

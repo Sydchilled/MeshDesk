@@ -33,6 +33,9 @@ class DemoRadio:
         self._region = "EU_868"
         self._channels = [(0, "LongFast"), (1, "Friends")]
 
+    def ident(self, port):
+        return port
+
     def ports(self):
         return ["demo"]
 

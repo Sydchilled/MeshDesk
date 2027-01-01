@@ -14,6 +14,8 @@ from PySide6.QtWidgets import (
     QMessageBox, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
+from settings import radio_ids
+
 # Position precision is the number of bits of the position that are shared.
 PRECISION = [(0, "Do not share position"), (11, "Within about 12 km"), (13, "Within about 3 km"),
              (15, "Within about 700 m"), (32, "Exact")]
@@ -112,6 +114,7 @@ class NodeTab(QScrollArea):
         form = self._group(layout, "This radio")
         self.info = QLabel()
         self.info.setTextFormat(Qt.PlainText)
+        self.info.setTextInteractionFlags(Qt.TextSelectableByMouse)
         form.addRow(self.info)
         self._button(form, "Refresh", self.load)
 
@@ -257,6 +260,8 @@ class NodeTab(QScrollArea):
                     continue
                 lines.append(f"{label}: {value:.1f}{unit}" if isinstance(value, float)
                              else f"{label}: {value}{unit}")
+        network = iface.localNode.localConfig.network
+        lines.append(radio_ids(iface, network.wifi_ssid, network.wifi_enabled))
         self.info.setText("\n".join(lines))
         channel = iface.localNode.channels[0]
         bits = channel.settings.module_settings.position_precision
